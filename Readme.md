@@ -90,6 +90,24 @@ Frontend → Backend (FastAPI) → AI Microservices → Backend → Frontend
 
 ---
 
+## **Model Results**
+
+YOLOv5 trained for 50 epochs on the Indian Driving Dataset (IDD), three runs. The final run (exp5, YOLOv5-L) is the one kept in `results/exp5/weights/best.pt`.
+
+| Run | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|
+| exp3 | 0.709 | 0.333 | 0.378 | 0.231 |
+| exp4 | 0.769 | 0.334 | 0.378 | 0.229 |
+| exp5 | **0.783** | **0.354** | **0.398** | **0.245** |
+
+| Training curves (exp5) | Confusion matrix (exp5) |
+|---|---|
+| ![Results](results/exp5/results.png) | ![Confusion matrix](results/exp5/confusion_matrix.png) |
+
+Recall is the weak point: small and partly hidden vehicles in dense Indian traffic are often missed. That is the next thing to improve.
+
+---
+
 ## **Key Technologies, Tools, and Datasets Used**
 
 * Backend: FastAPI, Python, Pydantic Settings, Uvicorn
