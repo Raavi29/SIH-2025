@@ -1,0 +1,11 @@
+IDD_Detection/Annotations
+IDD_Detection/JPEGImages
+modified_dataset/images
+modified_dataset/labels
+yolov5-env
+yolov5
+idd-detection.tar.gz
+# Model weights: only the final run (exp5/best.pt) is kept in git
+results/*/weights/last.pt
+results/exp3/weights/
+results/exp4/weights/

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body style="background:black; text-align:center; color:white;">
+<h2>Live Stream</h2>
+<img id="video" style="width:80%; border:2px solid white;">
+
+<script>
+const cameraId = "test_cam";   // change to your camera name
+const ws = new WebSocket(`ws://127.0.0.1:8000/ws/video/${cameraId}`);
+
+const img = document.getElementById("video");
+
+ws.binaryType = "arraybuffer";
+
+ws.onmessage = (event) => {
+    const bytes = new Uint8Array(event.data);
+    const blob = new Blob([bytes], { type: "image/jpeg" });
+    img.src = URL.createObjectURL(blob);
+};
+</script>
+</body>
+</html>
