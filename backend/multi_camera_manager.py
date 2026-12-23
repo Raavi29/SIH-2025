@@ -185,6 +185,9 @@ class MultiCameraManager:
 
             # open capture immediately (best-effort)
             cap = self._open_capture(source)
+            if cap is None or not cap.isOpened():
+                print(f"[CameraManager] ERROR: Cannot open camera source: {source}")
+                return False
             slot["capture"] = cap
 
             slot["running"].set()

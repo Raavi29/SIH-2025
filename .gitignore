@@ -9,3 +9,9 @@ idd-detection.tar.gz
 results/*/weights/last.pt
 results/exp3/weights/
 results/exp4/weights/
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+# Written by the backend while it runs
+data/

@@ -1,1 +1,16 @@
-<!-- detectors file -->
+<!-- *_det: one loop at the stop line, read by traffic_system_monolith.py.
+     *_view: the last 80 m of each lane, like the view of a camera. -->
+<additional>
+    <inductionLoop id="north_det" lane="north_in_0" pos="-5" period="900" file="NUL"/>
+    <laneAreaDetector id="north_view_0" lane="north_in_0" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <laneAreaDetector id="north_view_1" lane="north_in_1" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <inductionLoop id="south_det" lane="south_in_0" pos="-5" period="900" file="NUL"/>
+    <laneAreaDetector id="south_view_0" lane="south_in_0" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <laneAreaDetector id="south_view_1" lane="south_in_1" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <inductionLoop id="east_det" lane="east_in_0" pos="-5" period="900" file="NUL"/>
+    <laneAreaDetector id="east_view_0" lane="east_in_0" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <laneAreaDetector id="east_view_1" lane="east_in_1" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <inductionLoop id="west_det" lane="west_in_0" pos="-5" period="900" file="NUL"/>
+    <laneAreaDetector id="west_view_0" lane="west_in_0" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+    <laneAreaDetector id="west_view_1" lane="west_in_1" pos="-80" endPos="-0.1" period="900" file="NUL"/>
+</additional>

@@ -1,8 +1,19 @@
 # backend/traffic_analyzer.py
-import json
 import numpy as np
 import cv2
 from typing import Dict, Any
+
+EMERGENCY_WORDS = ("ambulance", "fire", "police", "rescue", "emergency")
+
+
+def congestion_level(vehicles: float) -> str:
+    """low / medium / high for one approach."""
+    if vehicles < 4:
+        return "low"
+    if vehicles < 10:
+        return "medium"
+    return "high"
+
 
 class TrafficAnalyzer:
     def __init__(self, lanes: Dict[str, Any] = None):
@@ -15,7 +26,6 @@ class TrafficAnalyzer:
             except Exception:
                 polygon = np.array([], dtype=np.int32)
             self.lanes[str(k)] = {"poly": poly, "polygon": polygon}
-        print("[TrafficAnalyzer] Loaded lanes:", list(self.lanes.keys()))
 
     def _point_in_poly(self, pt, polygon):
         if polygon is None or polygon.size == 0:
@@ -38,11 +48,8 @@ class TrafficAnalyzer:
                     stats[lid]["vehicles"].append(d)
                     stats[lid]["vehicle_count"] += 1
                     cname = str(d.get("class_name","")).lower()
-                    if any(w in cname for w in ("ambulance","fire","police","rescue","emergency")):
+                    if any(w in cname for w in EMERGENCY_WORDS):
                         stats[lid]["emergency_present"] = True
         for lid, info in stats.items():
-            c = info["vehicle_count"]
-            if c<4: info["congestion_level"]="low"
-            elif c<10: info["congestion_level"]="medium"
-            else: info["congestion_level"]="high"
+            info["congestion_level"] = congestion_level(info["vehicle_count"])
         return {"lane_stats": stats}

@@ -51,42 +51,128 @@ This technology stack significantly improves decision-making speed and traffic t
 
 ---
 
-## **Modular Architecture and Implementation Plan**
-
-### Architecture:
+## **How It Works**
 
 ```
-Frontend → Backend (FastAPI) → AI Microservices → Backend → Frontend
+camera, video or simulated junction
+        |
+        v
+vehicle detection  ->  tracking  ->  count per road  ->  forecast + signal decision
+(YOLOv5, our weights)  (Kalman)      (lane polygons)     (green, yellow, all red)
+                                                                |
+                                                                v
+                                            FastAPI  ->  React dashboard
 ```
 
-### AI Microservices:
+The simulated junction replaces only the camera and the detector. Counting, forecasting and signal decisions are the same code in both cases, so the demo shows the real system at work.
 
-* POST /ai/vision → lane counts and object detection
-* POST /ai/predict → congestion forecasting
-* POST /ai/optimize → green-time optimization
+**Signal rules**, in order (`backend/decision_engine.py`):
 
-### Backend Modules:
+1. While the lights are changing, wait. Every change goes through 3 s of yellow and 2 s of all red.
+2. An ambulance, fire engine or police vehicle gets its green as soon as it is safe.
+3. Every green lasts between 10 and 60 seconds.
+4. If nobody waits on the other road, stay green. If the green road is empty, switch early.
+5. Otherwise the green lasts as long as the queue needs, and is extended while that road is still the busier one.
 
-* Frame ingestion and forwarding
-* Data storage and history management
-* Prediction orchestration
-* Optimization pipeline
-* API endpoints for frontend
+**Forecast** (`backend/predictor.py`): exponential smoothing over the vehicles that were waiting when each light turned green. On simulated traffic it is off by 2.9 vehicles on average, against 3.0 for simply repeating the last cycle, so treat it as a rough guide.
 
-### Frontend Modules:
+---
 
-* Live dashboard
-* Temporal digital twin
-* Command centre UI
-* Logging and reporting
+## **Quick Start**
 
-### Implementation Steps:
+Python 3.10 or newer. No camera, GPU or model download needed.
 
-1. Capture frames from frontend
-2. Process frames through AI microservices
-3. Aggregate counts, predictions, and optimized timings
-4. Send results to dashboard
-5. Continuously update digital twin and logs
+```
+python -m venv venv
+venv\Scripts\activate          # Linux and macOS: source venv/bin/activate
+pip install -r requirements.txt
+python -m backend
+```
+
+The backend is now on http://127.0.0.1:8000 with a simulated junction running. Open http://127.0.0.1:8000/ws_viewer to see it, or http://127.0.0.1:8000/docs for the API.
+
+![Simulated junction](docs/simulated_junction.png)
+
+For the full dashboard, get [Green_Light_Team_Void_Pointers](https://github.com/Raavi29/Green_Light_Team_Void_Pointers) and run:
+
+```
+cd Green_Light_Team_Void_Pointers/frontend
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+### Real cameras, photos and videos
+
+```
+pip install -r requirements-vision.txt
+```
+
+This adds PyTorch. The detector then uses our trained weights in `results/exp5/weights/best.pt`. Add a camera from the dashboard, or with:
+
+```
+curl -F camera_id=gate -F source=rtsp://address/stream http://127.0.0.1:8000/start_stream
+```
+
+`source` can also be a video file or a webcam number such as `0`. Edit `backend/lanes.json` so that each polygon covers one incoming road in your camera's picture.
+
+### Settings
+
+| Option | Meaning |
+|---|---|
+| `--port 8000` | Port to listen on |
+| `--host 0.0.0.0` | Let other devices connect (by default only this computer can) |
+| `--no-demo` | Don't start the simulated junction |
+| `--dashboard PATH` | Also serve a built dashboard (`frontend/dist`) at `/` |
+| `GREENLIGHT_LANES` | Another lanes file |
+| `GREENLIGHT_WEIGHTS` | Another YOLOv5 weights file |
+| `GREENLIGHT_ORIGINS` | Web addresses allowed to use the API, separated by commas |
+
+---
+
+## **API**
+
+| Request | Answer |
+|---|---|
+| `GET /live_data` | Vehicles per road, lights, green times, forecast, last cycles |
+| `GET /history` | Finished signal cycles, newest first |
+| `GET /predict` | Traffic expected in the next cycle |
+| `GET /get_signal_plan` | Lights, green times and the reason for the last decision |
+| `GET /status` | Cameras and whether the detector can run |
+| `POST /upload_frame` | Counts the vehicles in one photo (JSON, base64) |
+| `POST /analyze` | The same for an uploaded photo or video file |
+| `POST /start_stream`, `POST /stop_stream` | Add or remove a camera |
+| `WS /ws/video/{camera_id}` | Live pictures |
+| `GET /events/recent` | Log of cycles, emergencies and camera changes |
+
+The `GET` requests for one junction take `?camera_id=NAME`.
+
+---
+
+## **Signal Control Results**
+
+Compared in SUMO, a traffic simulator, on a four-way junction with an Indian mix of vehicles. Each run is one hour that moves from a busy east-west road to even traffic, a busy north-south road and a quiet period.
+
+| Control | Average waiting per vehicle | Total delay per vehicle |
+|---|---|---|
+| Fixed timer, 30 s for each road | 12.8 s | 22.9 s |
+| Best fixed timer, 10 s for each road | 7.5 s | 17.2 s |
+| SUMO actuated | 6.5 s | 15.2 s |
+| **Green Light** | **5.9 s** | **14.4 s** |
+
+Averages of 10 runs per row, about 16,900 vehicles. Green Light cuts waiting by 54% against the 30 s timer and by 21% against the best timer.
+
+With 60% more traffic, the typical (median) run had 13.5 s of waiting with Green Light, 14.7 s with SUMO actuated, 30.8 s with the best fixed timer and 45.9 s with the 30 s timer. Each fixed timer also jammed completely in one run out of 10. The gap between Green Light and SUMO actuated is small there and could be chance.
+
+"Best fixed timer" is the best of 25 timer settings, tuned on other random traffic. "SUMO actuated" is the detector-based controller that comes with SUMO. These are simulation results with perfect vehicle counts. A real camera will miss some vehicles.
+
+Run it yourself:
+
+```
+pip install -r requirements-dev.txt
+python -m evaluation.signals
+```
 
 ---
 
@@ -110,11 +196,11 @@ Recall is the weak point: small and partly hidden vehicles in dense Indian traff
 
 ## **Key Technologies, Tools, and Datasets Used**
 
-* Backend: FastAPI, Python, Pydantic Settings, Uvicorn
-* Frontend: React, Vite, Recharts
-* AI (external module): Computer vision + time-series prediction + optimization
-* Communication: REST APIs
-* Datasets: Public traffic datasets and synthetic data for simulation
+* Backend: Python, FastAPI, Uvicorn, SQLite
+* Computer vision: YOLOv5 (PyTorch), OpenCV, Kalman tracking
+* Frontend: React, Vite (separate repository)
+* Simulation: SUMO, and a small built-in junction for the demo
+* Dataset: Indian Driving Dataset (IDD)
 
 ---
 
@@ -152,88 +238,38 @@ Team Void Pointers brings:
 
 ---
 
-## **Backend Structure**
+## **Project Structure**
 
 ```
 backend/
-├── app/
-│   ├── main.py
-│   ├── routes.py
-│   ├── config.py
-│   ├── models/
-│   └── services/
-├── requirements.txt
-└── .env
+  server.py               API
+  intersection.py         runs one junction, simulated or camera
+  decision_engine.py      signal rules and the traffic light itself
+  predictor.py            forecast for the next cycle
+  detector.py             finds vehicles in a picture
+  yolov5_weights.py       opens the trained weights with plain PyTorch
+  ai_engine.py            tracking and traffic numbers
+  traffic_analyzer.py     which vehicle is on which road
+  demo_source.py          simulated junction
+  multi_camera_manager.py reads cameras and video files
+  event_logger.py         event log
+  lanes.json              road polygons
+evaluation/signals.py     signal control comparison in SUMO
+simulation.sumocfg        SUMO junction (with the four .xml files beside it)
+tests/                    python -m pytest
+datasetPreprocessing.py   IDD to YOLO format
+results/                  training runs and the final weights
 ```
 
-### Backend Endpoints
-
-* POST /upload_frame
-* GET /live_data
-* GET /get_signal_plan
-* GET /status
+Earlier experiments that the backend does not use: `traffic_system_monolith.py`, and `human_reflex.py`, `risk_evaluator.py`, `video_analyzer.py` and `video_stream.py` in `backend/`.
 
 ---
 
-## **Backend Setup**
+## **Known Limits**
 
-```
-cd backend
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Backend URL:
-
-```
-http://127.0.0.1:8000
-```
-
----
-
-## **Frontend Structure**
-
-```
-frontend/
-├── src/
-│   ├── components/
-│   ├── api.js
-│   ├── App.jsx
-│   ├── styles.css
-│   └── styles.pro.css
-├── package.json
-└── vite.config.js
-```
-
----
-
-## **Frontend Setup**
-
-```
-cd frontend
-npm install
-npm run dev
-```
-
-Frontend URL:
-
-```
-http://localhost:5173
-```
-
----
-
-## **Integration Flow**
-
-1. Frontend sends frame to backend
-2. Backend forwards frame to AI Vision
-3. Backend sends lane history to AI Predict
-4. Backend sends counts + prediction to AI Optimize
-5. Backend sends combined result to frontend
-6. Frontend updates dashboard, logs, and temporal twin
-7. Continuous refresh via /live_data
+* The detector was trained on pictures from a moving car (IDD), not from a pole above a junction. Retrain on local footage before relying on its counts.
+* IDD has no ambulance class, so emergency priority works in the simulation but not yet with a real camera.
+* The system suggests signal times. It is not connected to real traffic lights.
 
 ---
 

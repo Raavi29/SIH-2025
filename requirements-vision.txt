@@ -1,0 +1,4 @@
+# Only needed to read real camera frames, photos and videos.
+# On Linux without an Nvidia card, this is a much smaller download:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.6

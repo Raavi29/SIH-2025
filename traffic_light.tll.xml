@@ -1,1 +1,11 @@
-<!-- traffic light logic file -->
+<!-- Phases 0 and 2 are the greens. "next" puts an all-red step after each yellow. -->
+<additional>
+    <tlLogic id="J1" type="static" programID="greenlight" offset="0">
+        <phase duration="30" state="GGGgrrrrGGGgrrrr" next="1" name="north_south_green"/>
+        <phase duration="3" state="yyyyrrrryyyyrrrr" next="4" name="north_south_yellow"/>
+        <phase duration="30" state="rrrrGGGgrrrrGGGg" next="3" name="east_west_green"/>
+        <phase duration="3" state="rrrryyyyrrrryyyy" next="5" name="east_west_yellow"/>
+        <phase duration="2" state="rrrrrrrrrrrrrrrr" next="2" name="all_red"/>
+        <phase duration="2" state="rrrrrrrrrrrrrrrr" next="0" name="all_red"/>
+    </tlLogic>
+</additional>

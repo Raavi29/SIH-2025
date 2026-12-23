@@ -1,1 +1,67 @@
-<!-- routes file -->
+<!-- One hour of traffic in four 15-minute parts. 70% go straight, 15% left, 15% right. -->
+<routes>
+    <vTypeDistribution id="indian_mix">
+        <vType id="motorcycle" vClass="motorcycle" length="2.0" minGap="1.0" maxSpeed="16" color="200,60,60" probability="0.36"/>
+        <vType id="car" vClass="passenger" length="4.2" minGap="2.0" maxSpeed="16" color="230,230,230" probability="0.32"/>
+        <vType id="autorickshaw" vClass="taxi" length="2.8" minGap="1.5" maxSpeed="12" accel="1.8" color="245,200,40" probability="0.18"/>
+        <vType id="bus" vClass="bus" length="11" minGap="2.5" maxSpeed="13" accel="1.2" color="40,110,190" probability="0.05"/>
+        <vType id="truck" vClass="truck" length="8" minGap="2.5" maxSpeed="12" accel="1.2" color="200,130,70" probability="0.05"/>
+        <vType id="bicycle" vClass="bicycle" length="1.7" minGap="0.8" maxSpeed="5" color="90,170,120" probability="0.04"/>
+    </vTypeDistribution>
+
+    <!-- Busy east-west road -->
+    <flow id="north_south_1" type="indian_mix" from="north_in" to="south_out" begin="0" end="900" probability="0.0583" departLane="best" departSpeed="max"/>
+    <flow id="north_east_1" type="indian_mix" from="north_in" to="east_out" begin="0" end="900" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="north_west_1" type="indian_mix" from="north_in" to="west_out" begin="0" end="900" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="south_north_1" type="indian_mix" from="south_in" to="north_out" begin="0" end="900" probability="0.0583" departLane="best" departSpeed="max"/>
+    <flow id="south_west_1" type="indian_mix" from="south_in" to="west_out" begin="0" end="900" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="south_east_1" type="indian_mix" from="south_in" to="east_out" begin="0" end="900" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="east_west_1" type="indian_mix" from="east_in" to="west_out" begin="0" end="900" probability="0.1361" departLane="best" departSpeed="max"/>
+    <flow id="east_south_1" type="indian_mix" from="east_in" to="south_out" begin="0" end="900" probability="0.0292" departLane="best" departSpeed="max"/>
+    <flow id="east_north_1" type="indian_mix" from="east_in" to="north_out" begin="0" end="900" probability="0.0292" departLane="best" departSpeed="max"/>
+    <flow id="west_east_1" type="indian_mix" from="west_in" to="east_out" begin="0" end="900" probability="0.1264" departLane="best" departSpeed="max"/>
+    <flow id="west_north_1" type="indian_mix" from="west_in" to="north_out" begin="0" end="900" probability="0.0271" departLane="best" departSpeed="max"/>
+    <flow id="west_south_1" type="indian_mix" from="west_in" to="south_out" begin="0" end="900" probability="0.0271" departLane="best" departSpeed="max"/>
+
+    <!-- Even traffic -->
+    <flow id="north_south_2" type="indian_mix" from="north_in" to="south_out" begin="900" end="1800" probability="0.0972" departLane="best" departSpeed="max"/>
+    <flow id="north_east_2" type="indian_mix" from="north_in" to="east_out" begin="900" end="1800" probability="0.0208" departLane="best" departSpeed="max"/>
+    <flow id="north_west_2" type="indian_mix" from="north_in" to="west_out" begin="900" end="1800" probability="0.0208" departLane="best" departSpeed="max"/>
+    <flow id="south_north_2" type="indian_mix" from="south_in" to="north_out" begin="900" end="1800" probability="0.0875" departLane="best" departSpeed="max"/>
+    <flow id="south_west_2" type="indian_mix" from="south_in" to="west_out" begin="900" end="1800" probability="0.0187" departLane="best" departSpeed="max"/>
+    <flow id="south_east_2" type="indian_mix" from="south_in" to="east_out" begin="900" end="1800" probability="0.0187" departLane="best" departSpeed="max"/>
+    <flow id="east_west_2" type="indian_mix" from="east_in" to="west_out" begin="900" end="1800" probability="0.0972" departLane="best" departSpeed="max"/>
+    <flow id="east_south_2" type="indian_mix" from="east_in" to="south_out" begin="900" end="1800" probability="0.0208" departLane="best" departSpeed="max"/>
+    <flow id="east_north_2" type="indian_mix" from="east_in" to="north_out" begin="900" end="1800" probability="0.0208" departLane="best" departSpeed="max"/>
+    <flow id="west_east_2" type="indian_mix" from="west_in" to="east_out" begin="900" end="1800" probability="0.0875" departLane="best" departSpeed="max"/>
+    <flow id="west_north_2" type="indian_mix" from="west_in" to="north_out" begin="900" end="1800" probability="0.0187" departLane="best" departSpeed="max"/>
+    <flow id="west_south_2" type="indian_mix" from="west_in" to="south_out" begin="900" end="1800" probability="0.0187" departLane="best" departSpeed="max"/>
+
+    <!-- Busy north-south road -->
+    <flow id="north_south_3" type="indian_mix" from="north_in" to="south_out" begin="1800" end="2700" probability="0.1458" departLane="best" departSpeed="max"/>
+    <flow id="north_east_3" type="indian_mix" from="north_in" to="east_out" begin="1800" end="2700" probability="0.0312" departLane="best" departSpeed="max"/>
+    <flow id="north_west_3" type="indian_mix" from="north_in" to="west_out" begin="1800" end="2700" probability="0.0312" departLane="best" departSpeed="max"/>
+    <flow id="south_north_3" type="indian_mix" from="south_in" to="north_out" begin="1800" end="2700" probability="0.1264" departLane="best" departSpeed="max"/>
+    <flow id="south_west_3" type="indian_mix" from="south_in" to="west_out" begin="1800" end="2700" probability="0.0271" departLane="best" departSpeed="max"/>
+    <flow id="south_east_3" type="indian_mix" from="south_in" to="east_out" begin="1800" end="2700" probability="0.0271" departLane="best" departSpeed="max"/>
+    <flow id="east_west_3" type="indian_mix" from="east_in" to="west_out" begin="1800" end="2700" probability="0.0583" departLane="best" departSpeed="max"/>
+    <flow id="east_south_3" type="indian_mix" from="east_in" to="south_out" begin="1800" end="2700" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="east_north_3" type="indian_mix" from="east_in" to="north_out" begin="1800" end="2700" probability="0.0125" departLane="best" departSpeed="max"/>
+    <flow id="west_east_3" type="indian_mix" from="west_in" to="east_out" begin="1800" end="2700" probability="0.0486" departLane="best" departSpeed="max"/>
+    <flow id="west_north_3" type="indian_mix" from="west_in" to="north_out" begin="1800" end="2700" probability="0.0104" departLane="best" departSpeed="max"/>
+    <flow id="west_south_3" type="indian_mix" from="west_in" to="south_out" begin="1800" end="2700" probability="0.0104" departLane="best" departSpeed="max"/>
+
+    <!-- Quiet -->
+    <flow id="north_south_4" type="indian_mix" from="north_in" to="south_out" begin="2700" end="3600" probability="0.0486" departLane="best" departSpeed="max"/>
+    <flow id="north_east_4" type="indian_mix" from="north_in" to="east_out" begin="2700" end="3600" probability="0.0104" departLane="best" departSpeed="max"/>
+    <flow id="north_west_4" type="indian_mix" from="north_in" to="west_out" begin="2700" end="3600" probability="0.0104" departLane="best" departSpeed="max"/>
+    <flow id="south_north_4" type="indian_mix" from="south_in" to="north_out" begin="2700" end="3600" probability="0.0389" departLane="best" departSpeed="max"/>
+    <flow id="south_west_4" type="indian_mix" from="south_in" to="west_out" begin="2700" end="3600" probability="0.0083" departLane="best" departSpeed="max"/>
+    <flow id="south_east_4" type="indian_mix" from="south_in" to="east_out" begin="2700" end="3600" probability="0.0083" departLane="best" departSpeed="max"/>
+    <flow id="east_west_4" type="indian_mix" from="east_in" to="west_out" begin="2700" end="3600" probability="0.0486" departLane="best" departSpeed="max"/>
+    <flow id="east_south_4" type="indian_mix" from="east_in" to="south_out" begin="2700" end="3600" probability="0.0104" departLane="best" departSpeed="max"/>
+    <flow id="east_north_4" type="indian_mix" from="east_in" to="north_out" begin="2700" end="3600" probability="0.0104" departLane="best" departSpeed="max"/>
+    <flow id="west_east_4" type="indian_mix" from="west_in" to="east_out" begin="2700" end="3600" probability="0.0389" departLane="best" departSpeed="max"/>
+    <flow id="west_north_4" type="indian_mix" from="west_in" to="north_out" begin="2700" end="3600" probability="0.0083" departLane="best" departSpeed="max"/>
+    <flow id="west_south_4" type="indian_mix" from="west_in" to="south_out" begin="2700" end="3600" probability="0.0083" departLane="best" departSpeed="max"/>
+</routes>

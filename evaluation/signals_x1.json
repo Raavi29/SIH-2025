@@ -1,0 +1,38 @@
+{
+  "scale": 1.0,
+  "seeds": 10,
+  "results": {
+    "Fixed timer, 30 s each": {
+      "waiting_s": 12.8,
+      "waiting_median_s": 12.6,
+      "waiting_sd": 0.6,
+      "delay_s": 22.9,
+      "vehicles": 16902,
+      "jammed_runs": 0
+    },
+    "Best fixed timer, 10 s and 10 s": {
+      "waiting_s": 7.5,
+      "waiting_median_s": 7.3,
+      "waiting_sd": 0.6,
+      "delay_s": 17.2,
+      "vehicles": 16902,
+      "jammed_runs": 0
+    },
+    "SUMO actuated": {
+      "waiting_s": 6.5,
+      "waiting_median_s": 6.6,
+      "waiting_sd": 0.4,
+      "delay_s": 15.2,
+      "vehicles": 16902,
+      "jammed_runs": 0
+    },
+    "GreenLight": {
+      "waiting_s": 5.9,
+      "waiting_median_s": 6.0,
+      "waiting_sd": 0.3,
+      "delay_s": 14.4,
+      "vehicles": 16902,
+      "jammed_runs": 0
+    }
+  }
+}
